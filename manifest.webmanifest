@@ -1,0 +1,13 @@
+{
+  "name": "Appointment Setting CEO Tracker",
+  "short_name": "Tracker",
+  "description": "CEO cockpit for the Booked-Estimates-as-a-Service business.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#1F3864",
+  "theme_color": "#1F3864",
+  "orientation": "portrait",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}

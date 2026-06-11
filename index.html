@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Appointment Setting — CEO Tracker</title>
+<meta name="theme-color" content="#1F3864" />
+<link rel="manifest" href="manifest.webmanifest" />
+<link rel="apple-touch-icon" href="icon.svg" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="Tracker" />
+<style>
+  :root{
+    --navy:#1F3864; --navy-dark:#16294A; --accent:#FF6B35; --accent-dark:#E2551F;
+    --ink:#1A1A1A; --muted:#6B7280; --bg:#F5F7FA; --card:#FFFFFF; --border:#E2E8F0;
+    --success:#2E9E5B; --warn:#D9822B; --danger:#D7263D;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5;padding-bottom:84px;-webkit-font-smoothing:antialiased}
+  header{background:linear-gradient(135deg,var(--navy),var(--navy-dark));color:#fff;padding:calc(env(safe-area-inset-top) + 16px) 20px 16px;position:sticky;top:0;z-index:10}
+  header h1{margin:0;font-size:17px;font-weight:700}
+  header .sub{font-size:12px;opacity:.8;margin-top:2px}
+  main{padding:16px;max-width:680px;margin:0 auto}
+  .view{display:none}.view.active{display:block}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px;margin-bottom:14px;box-shadow:0 1px 2px rgba(0,0,0,.03)}
+  .card h2{margin:0 0 4px;font-size:15px;color:var(--navy)}
+  .card .hint{font-size:12px;color:var(--muted);margin:0 0 12px}
+  .muted{color:var(--muted);font-size:12px}
+  /* dashboard */
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .kpi{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:14px}
+  .kpi .l{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.4px}
+  .kpi .n{font-size:26px;font-weight:800;color:var(--navy);line-height:1.1;margin-top:3px}
+  .kpi .s{font-size:11px;color:var(--muted);margin-top:2px}
+  .kpi.alert{border-color:var(--danger);background:#FFF5F6}
+  .kpi.alert .n{color:var(--danger)}
+  .kpi.good .n{color:var(--success)}
+  .bar{height:8px;background:var(--bg);border-radius:99px;overflow:hidden;margin-top:8px;border:1px solid var(--border)}
+  .bar>span{display:block;height:100%;background:var(--accent);width:0;transition:width .3s}
+  .bar.green>span{background:var(--success)}
+  .nextaction{display:flex;gap:12px;align-items:flex-start;background:#FFF7F3;border:1px solid #FFD9C7;border-radius:12px;padding:12px;margin-bottom:14px}
+  .nextaction .tag{font-size:10px;font-weight:800;color:var(--accent);text-transform:uppercase;letter-spacing:.5px}
+  .nextaction .t{font-size:14.5px;font-weight:600;margin-top:2px}
+  .logbtn{width:100%;background:var(--accent);color:#fff;border:none;font-weight:800;font-size:16px;padding:15px;border-radius:12px;cursor:pointer;margin-bottom:14px}
+  .logbtn:active{background:var(--accent-dark)}
+  .logbtn small{display:block;font-weight:500;font-size:11px;opacity:.9;margin-top:2px}
+  .riskline{font-size:13px;padding:6px 0;border-bottom:1px solid var(--border)}
+  .riskline:last-child{border:none}
+  /* checklist */
+  .phase{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--accent);margin:18px 0 8px}
+  .phase:first-of-type{margin-top:0}
+  .task{display:flex;align-items:flex-start;gap:12px;padding:10px 0;border-bottom:1px solid var(--border)}
+  .task:last-child{border:none}
+  .task input{appearance:none;-webkit-appearance:none;min-width:24px;height:24px;border:2px solid var(--border);border-radius:7px;margin:1px 0 0;position:relative;cursor:pointer;background:#fff}
+  .task input:checked{background:var(--success);border-color:var(--success)}
+  .task input:checked::after{content:"";position:absolute;left:7px;top:3px;width:6px;height:11px;border:solid #fff;border-width:0 3px 3px 0;transform:rotate(45deg)}
+  .task label{font-size:14.5px;flex:1;cursor:pointer}
+  .task.done label{color:var(--muted);text-decoration:line-through}
+  /* inputs */
+  input[type=text],input[type=number],input[type=date],select{font-size:15px;padding:11px 12px;border:1px solid var(--border);border-radius:10px;width:100%;font-family:inherit;background:#fff}
+  textarea{font-size:15px;padding:12px;border:1px solid var(--border);border-radius:10px;width:100%;font-family:inherit;min-height:120px;resize:vertical;background:#fff}
+  .row{display:flex;gap:8px;align-items:center}.row+.row{margin-top:8px}
+  .btn{background:var(--accent);color:#fff;border:none;font-weight:700;font-size:14px;padding:11px 16px;border-radius:10px;cursor:pointer;font-family:inherit}
+  .btn:active{background:var(--accent-dark)}
+  .btn.ghost{background:#fff;color:var(--navy);border:1px solid var(--border)}
+  .btn.sm{padding:8px 12px;font-size:13px}
+  .btn.icon{padding:8px 11px;font-size:15px;line-height:1}
+  /* clients */
+  .clientrow{padding:11px 0;border-bottom:1px solid var(--border)}
+  .clientrow:last-child{border:none}
+  .clientrow .top{display:flex;align-items:center;gap:10px}
+  .clientrow .nm{flex:1;font-size:14.5px;font-weight:600}
+  .clientrow .amt{font-size:14px;color:var(--navy);font-weight:700}
+  .pill{font-size:10.5px;font-weight:700;padding:3px 8px;border-radius:99px;text-transform:uppercase;letter-spacing:.3px}
+  .pill.Onboarding{background:#E8EEF7;color:var(--navy)}
+  .pill.Active{background:#E2EFDA;color:var(--success)}
+  .pill.Atrisk{background:#FDE7D6;color:var(--warn)}
+  .pill.Churned{background:#F3F4F6;color:var(--muted)}
+  .clientrow .meta{font-size:11px;color:var(--muted);margin-top:4px}
+  .clientrow .meta b{color:var(--danger)}
+  /* pipeline */
+  .pipe{display:flex;align-items:center;justify-content:space-between;padding:11px 0;border-bottom:1px solid var(--border)}
+  .pipe:last-child{border:none}
+  .pipe .pl{font-size:14px}
+  .stepper{display:flex;align-items:center;gap:14px}
+  .stepper .v{min-width:28px;text-align:center;font-weight:800;font-size:17px;color:var(--navy)}
+  .stepper button{width:34px;height:34px;border-radius:9px;border:1px solid var(--border);background:#fff;font-size:18px;font-weight:700;color:var(--navy);cursor:pointer}
+  .ratio{display:flex;justify-content:space-between;font-size:13px;padding:8px 0;border-bottom:1px dashed var(--border)}
+  .ratio:last-child{border:none}.ratio b{color:var(--navy)}
+  nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--border);display:flex;padding-bottom:env(safe-area-inset-bottom);z-index:20}
+  nav button{flex:1;background:none;border:none;padding:9px 0 10px;font-size:10px;color:var(--muted);font-family:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px}
+  nav button .ic{font-size:19px}
+  nav button.active{color:var(--accent);font-weight:700}
+  .tools{display:flex;gap:8px;flex-wrap:wrap}
+  .field{margin-bottom:10px}.field label{display:block;font-size:12px;color:var(--muted);margin-bottom:4px;font-weight:600}
+  .savedflash{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:var(--navy);color:#fff;padding:8px 16px;border-radius:99px;font-size:13px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:30}
+  .savedflash.show{opacity:1}
+</style>
+</head>
+<body>
+<header>
+  <h1 id="hdrTitle">Good morning, CEO</h1>
+  <div class="sub" id="hdrSub">Appointment Setting · loading…</div>
+</header>
+
+<main>
+  <!-- HOME -->
+  <section class="view active" id="view-home">
+    <button class="logbtn" id="logTouch">+1 Outreach Today<small>Log a DM, call, or email to a contractor</small></button>
+
+    <div class="nextaction" id="nextActionBox">
+      <div>
+        <div class="tag">Today's focus</div>
+        <div class="t" id="nextAction">—</div>
+      </div>
+    </div>
+
+    <div class="grid2">
+      <div class="kpi" id="kpiMRR">
+        <div class="l">Active MRR</div><div class="n" id="mrrN">$0</div>
+        <div class="s" id="mrrTargetS">of $0 goal</div>
+        <div class="bar green"><span id="mrrBar"></span></div>
+      </div>
+      <div class="kpi">
+        <div class="l">Est. profit / mo</div><div class="n" id="profitN">$0</div>
+        <div class="s" id="clientsS">0 active clients</div>
+      </div>
+      <div class="kpi" id="kpiOutreach">
+        <div class="l">Outreach this week</div><div class="n" id="outreachN">0</div>
+        <div class="s" id="outreachTargetS">of 0 goal</div>
+        <div class="bar"><span id="outreachBar"></span></div>
+      </div>
+      <div class="kpi" id="kpiDay">
+        <div class="l">Launch clock</div><div class="n" id="dayN">Day 1</div>
+        <div class="s" id="planPctS">0% of plan done</div>
+        <div class="bar"><span id="planBar"></span></div>
+      </div>
+    </div>
+
+    <div class="card" id="riskCard" style="display:none">
+      <h2 style="color:var(--danger)">⚠️ Clients at risk</h2>
+      <p class="hint">Call these before they churn — retention is the whole game.</p>
+      <div id="riskList"></div>
+    </div>
+
+    <div class="card">
+      <h2>Pulse</h2>
+      <div class="ratio"><span>Days since last outreach</span><b id="daysSince">—</b></div>
+      <div class="ratio"><span>Calls booked → clients won</span><b id="convWon">—</b></div>
+      <div class="ratio"><span>Active + at-risk clients</span><b id="totalPaying">0</b></div>
+    </div>
+  </section>
+
+  <!-- PLAN -->
+  <section class="view" id="view-plan">
+    <div class="card">
+      <h2>90-Day Launch Checklist</h2>
+      <p class="hint">Tap a box to mark progress. Saved on this device.</p>
+      <div id="checklist"></div>
+    </div>
+  </section>
+
+  <!-- CLIENTS -->
+  <section class="view" id="view-clients">
+    <div class="card">
+      <h2>Clients & MRR</h2>
+      <p class="hint">Tap a status pill to cycle it. At-risk clients show on your Home screen.</p>
+      <div id="clientList"></div>
+      <div class="field" style="margin-top:14px"><label>Client / company</label><input type="text" id="cName" placeholder="ABC Roofing"></div>
+      <div class="row">
+        <div class="field" style="flex:1;margin:0"><label>Retainer $/mo</label><input type="number" id="cAmt" inputmode="numeric" placeholder="2000"></div>
+        <div class="field" style="flex:1;margin:0"><label>Renewal date</label><input type="date" id="cRenew"></div>
+      </div>
+      <button class="btn" id="addClient" style="margin-top:10px;width:100%">Add client</button>
+    </div>
+  </section>
+
+  <!-- PIPELINE -->
+  <section class="view" id="view-pipe">
+    <div class="card">
+      <h2>Sales Funnel</h2>
+      <p class="hint">Tap +/− as prospects move forward. Outreach is logged from Home.</p>
+      <div id="pipeline"></div>
+    </div>
+    <div class="card">
+      <h2>Conversion</h2>
+      <div class="ratio"><span>Outreach → calls booked</span><b id="rOC">—</b></div>
+      <div class="ratio"><span>Calls → proposals</span><b id="rCP">—</b></div>
+      <div class="ratio"><span>Proposals → won</span><b id="rPW">—</b></div>
+      <button class="btn ghost sm" id="newWeek" style="margin-top:12px">↺ Start a new week (reset weekly outreach)</button>
+    </div>
+  </section>
+
+  <!-- SETTINGS / NOTES -->
+  <section class="view" id="view-more">
+    <div class="card">
+      <h2>Targets & Setup</h2>
+      <p class="hint">Set these once; your Home screen measures against them.</p>
+      <div class="field"><label>Launch start date (Day 1)</label><input type="date" id="setStart"></div>
+      <div class="field"><label>MRR goal ($)</label><input type="number" id="setMRR" inputmode="numeric"></div>
+      <div class="field"><label>Weekly outreach goal (touches)</label><input type="number" id="setOut" inputmode="numeric"></div>
+      <div class="field"><label>Profit margin (%) for profit estimate</label><input type="number" id="setMargin" inputmode="numeric"></div>
+      <button class="btn sm" id="saveSettings">Save targets</button>
+    </div>
+    <div class="card">
+      <h2>Notes & Next Steps</h2>
+      <textarea id="notes" placeholder="What's the one thing to move forward today?"></textarea>
+    </div>
+    <div class="card">
+      <h2>Backup & Data</h2>
+      <p class="hint">Data lives only on this device. Export to back up or move phones.</p>
+      <div class="tools">
+        <button class="btn ghost sm" id="exportBtn">⬇️ Export</button>
+        <button class="btn ghost sm" id="importBtn">⬆️ Import</button>
+        <button class="btn ghost sm" id="resetBtn">↺ Reset</button>
+      </div>
+      <input type="file" id="importFile" accept="application/json" style="display:none">
+      <p class="muted" style="margin-top:12px">Add to Home Screen via your browser's Share menu to use like an app.</p>
+    </div>
+  </section>
+</main>
+
+<nav>
+  <button class="active" data-view="home"><span class="ic">🏠</span>Home</button>
+  <button data-view="plan"><span class="ic">✅</span>Plan</button>
+  <button data-view="clients"><span class="ic">💰</span>Clients</button>
+  <button data-view="pipe"><span class="ic">📈</span>Funnel</button>
+  <button data-view="more"><span class="ic">⚙️</span>More</button>
+</nav>
+
+<div class="savedflash" id="flash">Saved</div>
+
+<script>
+const KEY='apptSetterTracker_v2';
+const DEFAULT_CHECKLIST=[
+ {phase:'Week 1 — Foundation',items:['Pick starting metro(s) for outreach','Decide entity: new LLC vs. existing HoldCo','Set up GoHighLevel trial + install mobile app','Buy domain + business email','Build ONE funnel template (start with roofing)','Load the automation message sequences','Test the funnel end-to-end with a fake lead','Have an attorney review the client agreement']},
+ {phase:'Week 2 — Sales prep + media buyer',items:['Build target list: 25–30 contractors','Source 3–4 freelance media buyers','Vet buyers: proof, references, ad-account ownership','Pick one media buyer for the case-study client','Finalize offer + pricing']},
+ {phase:'Weeks 2–4 — Land case-study client',items:['Send 15–25 outreach touches/week','Book discovery calls using the script','Offer ONE contractor a discounted/free first month','Onboard them with the intake form','Launch their ads; start the weekly loop']},
+ {phase:'Weeks 4–8 — First paying client',items:['Capture results + testimonial','Send proposals to warm prospects','Sign first paying retainer ($1.5–2.5k/mo)','Send first weekly reports','Write down anything not yet in the SOP']},
+ {phase:'Weeks 8–12 — Systematize + scale to 3',items:['Sign clients #2 and #3 (~$5–7k MRR)','Hire + train one VA','Stand up the internal metrics tracker','Complete the 6 transferability docs','Run monthly reviews; lock renewals; ask referrals']},
+];
+const FUNNEL=['Calls booked','Proposals sent','Won'];
+const STATUSES=['Onboarding','Active','At-risk','Churned'];
+
+function todayStr(){return new Date().toISOString().slice(0,10);}
+function mondayOf(d){const x=new Date(d);const day=(x.getDay()+6)%7;x.setDate(x.getDate()-day);return x.toISOString().slice(0,10);}
+function daysBetween(a,b){return Math.round((new Date(b)-new Date(a))/86400000);}
+
+function defaultState(){
+  const checks={};DEFAULT_CHECKLIST.forEach((p,pi)=>p.items.forEach((_,ii)=>checks[pi+'-'+ii]=false));
+  const funnel={};FUNNEL.forEach(s=>funnel[s]=0);
+  return{settings:{start:todayStr(),mrrTarget:6000,outreachTarget:20,margin:70},
+    checks,clients:[],funnel,
+    activity:{week:mondayOf(todayStr()),touchesWeek:0,touchesLifetime:0,lastOutreach:null},
+    notes:''};
+}
+let state=load();
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.checks)return deepDefaults(s);}catch(e){}return defaultState();}
+function deepDefaults(s){const d=defaultState();return{settings:Object.assign(d.settings,s.settings||{}),checks:Object.assign(d.checks,s.checks||{}),clients:s.clients||[],funnel:Object.assign(d.funnel,s.funnel||{}),activity:Object.assign(d.activity,s.activity||{}),notes:s.notes||''};}
+let flashT;function save(){localStorage.setItem(KEY,JSON.stringify(state));const f=document.getElementById('flash');f.classList.add('show');clearTimeout(flashT);flashT=setTimeout(()=>f.classList.remove('show'),800);}
+
+function rollWeek(){const wk=mondayOf(todayStr());if(state.activity.week!==wk){state.activity.week=wk;state.activity.touchesWeek=0;}}
+
+// ---------- HOME ----------
+function payingClients(){return state.clients.filter(c=>c.status==='Active'||c.status==='At-risk');}
+function mrr(){return payingClients().reduce((s,c)=>s+(+c.amt||0),0);}
+function renderHome(){
+  rollWeek();
+  const m=mrr(),tgt=+state.settings.mrrTarget||0;
+  document.getElementById('mrrN').textContent='$'+m.toLocaleString();
+  document.getElementById('mrrTargetS').textContent='of $'+tgt.toLocaleString()+' goal';
+  document.getElementById('mrrBar').style.width=(tgt?Math.min(100,m/tgt*100):0)+'%';
+  const margin=(+state.settings.margin||0)/100;
+  document.getElementById('profitN').textContent='$'+Math.round(m*margin).toLocaleString();
+  const active=state.clients.filter(c=>c.status==='Active').length;
+  document.getElementById('clientsS').textContent=active+' active client'+(active===1?'':'s');
+  // outreach
+  const ot=+state.settings.outreachTarget||0,tw=state.activity.touchesWeek||0;
+  document.getElementById('outreachN').textContent=tw;
+  document.getElementById('outreachTargetS').textContent='of '+ot+' goal';
+  document.getElementById('outreachBar').style.width=(ot?Math.min(100,tw/ot*100):0)+'%';
+  document.getElementById('kpiOutreach').classList.toggle('alert',ot>0&&tw<ot*0.5);
+  // day clock
+  let day=daysBetween(state.settings.start,todayStr())+1;if(day<1)day=1;
+  document.getElementById('dayN').textContent=(day>90?'Day 90+':'Day '+day);
+  const keys=Object.keys(state.checks),done=keys.filter(k=>state.checks[k]).length;
+  const pct=keys.length?Math.round(done/keys.length*100):0;
+  document.getElementById('planPctS').textContent=pct+'% of plan done';
+  document.getElementById('planBar').style.width=pct+'%';
+  // next action = first unchecked
+  let na='🎉 All checklist items done — focus on sales & retention.';
+  outer:for(let pi=0;pi<DEFAULT_CHECKLIST.length;pi++){for(let ii=0;ii<DEFAULT_CHECKLIST[pi].items.length;ii++){if(!state.checks[pi+'-'+ii]){na=DEFAULT_CHECKLIST[pi].items[ii];break outer;}}}
+  document.getElementById('nextAction').textContent=na;
+  // risk
+  const risk=state.clients.filter(c=>c.status==='At-risk');
+  const rc=document.getElementById('riskCard');
+  if(risk.length){rc.style.display='';const el=document.getElementById('riskList');el.innerHTML='';risk.forEach(c=>{const d=document.createElement('div');d.className='riskline';d.textContent='⚠️ '+c.name+' — $'+(+c.amt||0).toLocaleString()+'/mo';el.appendChild(d);});}
+  else rc.style.display='none';
+  // pulse
+  const ds=state.activity.lastOutreach?daysBetween(state.activity.lastOutreach,todayStr()):null;
+  document.getElementById('daysSince').textContent=(ds===null?'never':(ds===0?'today':ds+'d'));
+  const won=state.funnel['Won']||0,calls=state.funnel['Calls booked']||0;
+  document.getElementById('convWon').textContent=calls?Math.round(won/calls*100)+'%':'—';
+  document.getElementById('totalPaying').textContent=payingClients().length;
+  // header
+  const h=new Date().getHours();document.getElementById('hdrTitle').textContent=(h<12?'Good morning':h<18?'Good afternoon':'Good evening')+', CEO';
+  document.getElementById('hdrSub').textContent='$'+m.toLocaleString()+' MRR · '+tw+'/'+ot+' outreach this week · Day '+(day>90?'90+':day);
+}
+
+// ---------- CHECKLIST ----------
+function renderChecklist(){const el=document.getElementById('checklist');el.innerHTML='';
+  DEFAULT_CHECKLIST.forEach((p,pi)=>{const h=document.createElement('div');h.className='phase';h.textContent=p.phase;el.appendChild(h);
+    p.items.forEach((it,ii)=>{const key=pi+'-'+ii,done=!!state.checks[key],row=document.createElement('div');row.className='task'+(done?' done':'');const id='c'+key;
+      row.innerHTML='<input type="checkbox" id="'+id+'" '+(done?'checked':'')+'><label for="'+id+'">'+it+'</label>';
+      row.querySelector('input').addEventListener('change',e=>{state.checks[key]=e.target.checked;row.classList.toggle('done',e.target.checked);save();renderHome();});
+      el.appendChild(row);});});
+}
+
+// ---------- CLIENTS ----------
+function renderClients(){const el=document.getElementById('clientList');el.innerHTML='';
+  if(!state.clients.length)el.innerHTML='<p class="muted">No clients yet. Add your first below.</p>';
+  state.clients.forEach((c,i)=>{const row=document.createElement('div');row.className='clientrow';
+    const pillClass=c.status==='At-risk'?'Atrisk':c.status;
+    const renew=c.renew?('Renews '+c.renew):'';
+    row.innerHTML='<div class="top"><div class="nm">'+escapeHtml(c.name)+'</div><div class="amt">$'+(+c.amt||0).toLocaleString()+'</div>'+
+      '<span class="pill '+pillClass+'" data-i="'+i+'">'+c.status+'</span>'+
+      '<button class="btn icon ghost" data-del="'+i+'">✕</button></div>'+
+      (renew?'<div class="meta">'+renew+'</div>':'');
+    row.querySelector('.pill').addEventListener('click',()=>{const ni=(STATUSES.indexOf(c.status)+1)%STATUSES.length;c.status=STATUSES[ni];save();renderClients();renderHome();});
+    row.querySelector('[data-del]').addEventListener('click',()=>{state.clients.splice(i,1);save();renderClients();renderHome();});
+    el.appendChild(row);});
+}
+function addClient(){const n=document.getElementById('cName').value.trim();if(!n)return;
+  const a=parseFloat(document.getElementById('cAmt').value)||0;const rv=document.getElementById('cRenew').value;
+  state.clients.push({name:n,amt:a,status:'Onboarding',renew:rv});
+  document.getElementById('cName').value='';document.getElementById('cAmt').value='';document.getElementById('cRenew').value='';
+  save();renderClients();renderHome();}
+
+// ---------- PIPELINE ----------
+function renderPipeline(){const el=document.getElementById('pipeline');el.innerHTML='';
+  FUNNEL.forEach(s=>{const row=document.createElement('div');row.className='pipe';
+    row.innerHTML='<div class="pl">'+s+'</div><div class="stepper"><button data-d="-1">−</button><div class="v">'+(state.funnel[s]||0)+'</div><button data-d="1">+</button></div>';
+    const v=row.querySelector('.v');row.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{state.funnel[s]=Math.max(0,(state.funnel[s]||0)+(+b.dataset.d));v.textContent=state.funnel[s];save();renderRatios();renderHome();}));
+    el.appendChild(row);});
+  renderRatios();
+}
+function pctOrDash(n,d){return d?Math.round(n/d*100)+'%':'—';}
+function renderRatios(){const t=state.activity.touchesLifetime||0,ca=state.funnel['Calls booked']||0,pr=state.funnel['Proposals sent']||0,wo=state.funnel['Won']||0;
+  document.getElementById('rOC').textContent=pctOrDash(ca,t);
+  document.getElementById('rCP').textContent=pctOrDash(pr,ca);
+  document.getElementById('rPW').textContent=pctOrDash(wo,pr);}
+
+// ---------- TABS ----------
+document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  b.classList.add('active');document.getElementById('view-'+b.dataset.view).classList.add('active');
+  if(b.dataset.view==='home')renderHome();window.scrollTo(0,0);}));
+
+// ---------- ACTIONS ----------
+document.getElementById('logTouch').addEventListener('click',()=>{rollWeek();state.activity.touchesWeek++;state.activity.touchesLifetime++;state.activity.lastOutreach=todayStr();save();renderHome();});
+document.getElementById('addClient').addEventListener('click',addClient);
+document.getElementById('newWeek').addEventListener('click',()=>{state.activity.week=mondayOf(todayStr());state.activity.touchesWeek=0;save();renderHome();alert('New week started — weekly outreach reset.');});
+document.getElementById('saveSettings').addEventListener('click',()=>{
+  state.settings.start=document.getElementById('setStart').value||state.settings.start;
+  state.settings.mrrTarget=+document.getElementById('setMRR').value||0;
+  state.settings.outreachTarget=+document.getElementById('setOut').value||0;
+  state.settings.margin=+document.getElementById('setMargin').value||0;
+  save();renderHome();alert('Targets saved.');});
+function loadSettingsForm(){document.getElementById('setStart').value=state.settings.start;document.getElementById('setMRR').value=state.settings.mrrTarget;document.getElementById('setOut').value=state.settings.outreachTarget;document.getElementById('setMargin').value=state.settings.margin;}
+let nt;document.getElementById('notes').addEventListener('input',e=>{state.notes=e.target.value;clearTimeout(nt);nt=setTimeout(save,500);});
+document.getElementById('exportBtn').addEventListener('click',()=>{const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='appointment-setting-progress.json';a.click();URL.revokeObjectURL(url);});
+document.getElementById('importBtn').addEventListener('click',()=>document.getElementById('importFile').click());
+document.getElementById('importFile').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{state=deepDefaults(JSON.parse(r.result));save();renderAll();alert('Imported.');}catch(err){alert('Could not read that file.');}};r.readAsText(f);});
+document.getElementById('resetBtn').addEventListener('click',()=>{if(confirm('Reset everything on this device? Export first if you want a backup.')){state=defaultState();save();renderAll();}});
+
+function escapeHtml(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function renderAll(){renderChecklist();renderClients();renderPipeline();document.getElementById('notes').value=state.notes||'';loadSettingsForm();renderHome();}
+renderAll();
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{});}
+</script>
+</body>
+</html>
